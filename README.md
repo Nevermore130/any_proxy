@@ -124,7 +124,7 @@ The default `热拉` project uses:
 
 Open **Projects** in the dashboard toolbar to add another project. Creating a new project is essentially creating a new QR payload `type`; the service derives a relay path such as `/relay/my_app_capture_session`, and the QR code points the app at that project-specific relay URL. Captured traffic is tagged with the project and the dashboard project selector filters the request list by project.
 
-Project settings are persisted to `data/projects.json`.
+Project settings are persisted to `data/projects.json`. In Docker that file lives on the `capture-data` volume.
 
 ## Docker Deployment
 
@@ -164,6 +164,10 @@ Check the deployment from the server:
 docker compose ps
 curl http://127.0.0.1:5177/api/status
 ```
+
+Rules and projects are stored in the `capture-data` volume mounted at `/app/data`.
+Rebuilding or recreating the container keeps the volume. `docker compose down -v`
+deletes it. Captured request flows stay in memory and are cleared on restart.
 
 Open:
 
@@ -283,7 +287,7 @@ Rules are evaluated in order (first matching enabled rule wins):
 
 ### Rule Persistence
 
-Rules are persisted to disk in `data/rules.json` and survive service restarts.
+Rules are persisted to disk in `data/rules.json` and survive service restarts. In Docker this file is on the `capture-data` volume, so it also survives an image rebuild.
 
 ## What's New / Release Notes
 

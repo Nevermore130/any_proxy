@@ -162,7 +162,7 @@ should call.
 2. `npm run build`, which compiles the server to `dist/server`, bundles the
    dashboard to `dist/public`, and copies `whats-new.json` to `dist/`.
 3. A runtime stage that installs production dependencies only, copies `dist/`,
-   and runs as `USER node`.
+   creates `/app/data` owned by `node`, and runs as `USER node`.
 
 The container command is `npm run start:prod`, which is
 `node dist/server/index.js`. The image sets:
@@ -191,10 +191,11 @@ There is no mitmproxy install and no Python runtime in the image.
   container
 - passes `RELA_CAPTURE_ADVERTISE_HOST`, `RELA_RELAY_TARGET_ORIGIN`, and the
   capture limit variables through from `.env`
+- mounts the named volume `capture-data` at `/app/data`
 - repeats the `/api/status` healthcheck
 
-Compose does not mount a volume. `.env.example` is the template; `.env` itself
-is gitignored and is created on the server.
+`.env.example` is the template; `.env` itself is gitignored and is created on
+the server.
 
 Start and check:
 
@@ -240,13 +241,18 @@ the cpolar client uses outbound.
 Captured flows are in memory. `RELA_CAPTURE_FLOW_TTL_SECONDS` defaults to 600
 and `RELA_CAPTURE_MAX_FLOWS` defaults to 5000. A restart clears them.
 
-Rules and projects are written to `data/rules.json` and `data/projects.json`
-under the process working directory. The running image does not make that
-durable: `/app` is owned by root, the process user is `node`, and Compose
-mounts no volume. A create or update still returns success, then logs
-`EACCES` while creating `/app/data`. Those edits disappear on restart. Treat
-server-side rules and extra projects as ephemeral until the image can write
-`/app/data` and that directory is mounted.
+Rules and projects are written to `/app/data/rules.json` and
+`/app/data/projects.json`. The image creates that directory and gives it to
+the `node` user, because the rest of `/app` is owned by root and the process
+cannot create the directory itself. Compose mounts the named volume
+`capture-data` there, so the files survive a restart and `docker compose up -d
+--build`. `docker compose down` keeps the volume. `docker compose down -v`
+deletes it.
+
+Docker copies the image directory's ownership into a named volume the first
+time that volume is used. A new `capture-data` volume therefore stays writable
+by `node`. Do not replace it with a bind mount of a root-owned host directory;
+that brings back `EACCES` for the `node` user.
 
 ## Security
 
@@ -268,5 +274,9 @@ hostname as a secret-bearing surface even though it is not authenticated.
 - An advertised value that already includes a port keeps that port.
 - A phone bound from the QR sends its next API calls to that `relayBaseUrl`,
   and those calls show up on the capture list for the scanned session.
+- As the `node` user, creating a rule and a project writes
+  `/app/data/rules.json` and `/app/data/projects.json`. A new process started
+  from the same directory loads both. The `capture-data` volume is what keeps
+  that directory across a container rebuild.
 - `docker compose ps` on the server shows `any-proxy` healthy, and
   `curl http://127.0.0.1:5177/api/status` succeeds on the CVM.
