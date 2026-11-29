@@ -1,5 +1,11 @@
 # Rela Capture MVP Design
 
+> Historical. This document describes the first mitmproxy-based phone proxy.
+> The running service is the relay in
+> `docs/superpowers/specs/2026-06-22-any-proxy-docker-deployment-design.md`.
+> A device binds by scanning the dashboard QR and then calls the relay URL
+> inside that QR.
+
 ## Purpose
 
 Rela Capture is a standalone local debugging tool for company app testing. A tester starts the tool on a laptop, keeps the laptop and test phones on the same Wi-Fi, configures each phone to use the laptop as an HTTP proxy, and then inspects captured HTTP and HTTPS requests from a local web dashboard.

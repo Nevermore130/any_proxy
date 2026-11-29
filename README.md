@@ -2,7 +2,7 @@
 
 Rela Capture is an App relay capture service for internal Rela app testing. The app points its debug API base URL at this service, the service forwards requests to the configured upstream API origin, and the dashboard records request/response metadata and body previews.
 
-This project no longer runs a phone system proxy, mitmproxy, CA certificate installer, QR onboarding page, or iOS proxy profile. It only captures traffic that the app explicitly sends through a project relay path such as `/relay/rela`.
+This project no longer runs a phone system proxy, mitmproxy, CA certificate installer, or iOS proxy profile. A device binds by scanning the dashboard QR code, then sends traffic to the relay URL in that QR, such as `/relay/rela`.
 
 ## Requirements
 
@@ -39,6 +39,21 @@ The terminal prints:
 Default dashboard port:
 
 - `5177`
+
+## Local Device Debugging
+
+`npm run dev` and `npm run start` can bind a real device. Open the dashboard,
+choose the project, and scan the QR code from **绑定设备**. The app reads
+`relayBaseUrl` from that QR and sends later requests there. It does not call
+the host shown in the browser address bar.
+
+With no `RELA_CAPTURE_ADVERTISE_HOST`, the QR uses this machine's LAN IPv4 and
+port `5177`, for example `http://192.168.1.20:5177/relay/rela`. The phone has
+to be able to open that exact address, which is normally the same Wi-Fi. Set
+`RELA_CAPTURE_ADVERTISE_HOST` before starting when the phone should call a
+different reachable host, including `anyproxy.cpolar.top` for the shared
+tunnel. A public DNS name without an explicit port is published without
+`:5177`.
 
 ## Rela App Relay
 
