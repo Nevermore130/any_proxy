@@ -2,7 +2,7 @@
 
 Rela Capture is an App relay capture service for internal Rela app testing. The app points its debug API base URL at this service, the service forwards requests to the configured upstream API origin, and the dashboard records request/response metadata and body previews.
 
-This project no longer runs a phone system proxy, mitmproxy, CA certificate installer, QR onboarding page, or iOS proxy profile. It only captures traffic that the app explicitly sends through a project relay path such as `/relay/rela`.
+This project no longer runs a phone system proxy, mitmproxy, CA certificate installer, or iOS proxy profile. A device binds by scanning the dashboard QR code, then sends traffic to the relay URL in that QR, such as `/relay/rela`.
 
 ## Requirements
 
@@ -40,6 +40,21 @@ Default dashboard port:
 
 - `5177`
 
+## Local Device Debugging
+
+`npm run dev` and `npm run start` can bind a real device. Open the dashboard,
+choose the project, and scan the QR code from **绑定设备**. The app reads
+`relayBaseUrl` from that QR and sends later requests there. It does not call
+the host shown in the browser address bar.
+
+With no `RELA_CAPTURE_ADVERTISE_HOST`, the QR uses this machine's LAN IPv4 and
+port `5177`, for example `http://192.168.1.20:5177/relay/rela`. The phone has
+to be able to open that exact address, which is normally the same Wi-Fi. Set
+`RELA_CAPTURE_ADVERTISE_HOST` before starting when the phone should call a
+different reachable host, including `anyproxy.cpolar.top` for the shared
+tunnel. A public DNS name without an explicit port is published without
+`:5177`.
+
 ## Rela App Relay
 
 The dashboard ships with a built-in `热拉` project. Set the Rela app debug API base URL to:
@@ -74,6 +89,8 @@ https://test-api.rela.me/v1/me?debug=1
 ```
 
 The relay returns the upstream response to the app and records the exchange in the dashboard.
+The built-in allowlist includes the new business-gateway hosts used by rela_app:
+`api-gateway.rela.me`, `test-api-gateway.rela.me`, and `pre-api-gateway.rela.me`.
 The normal HTTP `Host` header should stay as the relay service host, such as
 `anyproxy.cpolar.top`; it is not used for upstream routing.
 
@@ -109,7 +126,7 @@ The default `热拉` project uses:
 
 Open **Projects** in the dashboard toolbar to add another project. Creating a new project is essentially creating a new QR payload `type`; the service derives a relay path such as `/relay/my_app_capture_session`, and the QR code points the app at that project-specific relay URL. Captured traffic is tagged with the project and the dashboard project selector filters the request list by project.
 
-Project settings are persisted to `data/projects.json`.
+Project settings are persisted to `data/projects.json`. In Docker that file lives on the `capture-data` volume.
 
 ## Docker Deployment
 
@@ -149,6 +166,10 @@ Check the deployment from the server:
 docker compose ps
 curl http://127.0.0.1:5177/api/status
 ```
+
+Rules and projects are stored in the `capture-data` volume mounted at `/app/data`.
+Rebuilding or recreating the container keeps the volume. `docker compose down -v`
+deletes it. Captured request flows stay in memory and are cleared on restart.
 
 Open:
 
@@ -268,7 +289,7 @@ Rules are evaluated in order (first matching enabled rule wins):
 
 ### Rule Persistence
 
-Rules are persisted to disk in `data/rules.json` and survive service restarts.
+Rules are persisted to disk in `data/rules.json` and survive service restarts. In Docker this file is on the `capture-data` volume, so it also survives an image rebuild.
 
 ## What's New / Release Notes
 

@@ -14,6 +14,8 @@ services:
       RELA_CAPTURE_BODY_PREVIEW_BYTES: "${RELA_CAPTURE_BODY_PREVIEW_BYTES:-32768}"
       RELA_CAPTURE_FLOW_TTL_SECONDS: "${RELA_CAPTURE_FLOW_TTL_SECONDS:-600}"
       RELA_RELAY_TARGET_ORIGIN: "${RELA_RELAY_TARGET_ORIGIN:-https://api.rela.me}"
+    volumes:
+      - capture-data:/app/data
     healthcheck:
       test:
         [
@@ -26,3 +28,6 @@ services:
       timeout: 5s
       start_period: 20s
       retries: 3
+
+volumes:
+  capture-data:
