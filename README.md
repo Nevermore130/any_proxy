@@ -89,6 +89,8 @@ https://test-api.rela.me/v1/me?debug=1
 ```
 
 The relay returns the upstream response to the app and records the exchange in the dashboard.
+The built-in allowlist includes the new business-gateway hosts used by rela_app:
+`api-gateway.rela.me`, `test-api-gateway.rela.me`, and `pre-api-gateway.rela.me`.
 The normal HTTP `Host` header should stay as the relay service host, such as
 `anyproxy.cpolar.top`; it is not used for upstream routing.
 

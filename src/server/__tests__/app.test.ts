@@ -45,7 +45,10 @@ describe("createApp", () => {
     expect(response.body.relay.rela.allowedHosts).toEqual(
       expect.arrayContaining([
         "api.rela.me",
+        "api-gateway.rela.me",
         "test-api.rela.me",
+        "test-api-gateway.rela.me",
+        "pre-api-gateway.rela.me",
         "ali-pre-api.rela.me",
         "go-rela.me",
         "test-go-room-server.rela.me",

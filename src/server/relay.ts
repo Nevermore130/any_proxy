@@ -48,8 +48,11 @@ const RESPONSE_HEADERS_TO_DROP = new Set([
 ]);
 export const DEFAULT_RELA_RELAY_TARGET_HOSTS = [
   "api.rela.me",
+  "api-gateway.rela.me",
   "test-api.rela.me",
+  "test-api-gateway.rela.me",
   "pre-api.rela.me",
+  "pre-api-gateway.rela.me",
   "ali-pre-api.rela.me",
   "go-rela.me",
   "test-go-room-server.rela.me",
